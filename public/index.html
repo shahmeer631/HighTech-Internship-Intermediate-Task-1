@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication System - Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .response.info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .status {
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .status.authenticated {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.not-authenticated {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Authentication System</h1>
+            <p>Modular User Authentication with Input Validation & Security Features</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('register')">Register</button>
+                <button class="tab" onclick="showTab('login')">Login</button>
+                <button class="tab" onclick="showTab('profile')">Profile</button>
+                <button class="tab" onclick="showTab('password')">Password Reset</button>
+                <button class="tab" onclick="showTab('test')">Test API</button>
+            </div>
+
+            <!-- Authentication Status -->
+            <div id="authStatus" class="status not-authenticated">
+                Not authenticated
+            </div>
+
+            <!-- Register Tab -->
+            <div id="register" class="tab-content active">
+                <h2>User Registration</h2>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regFullName">Full Name</label>
+                        <input type="text" id="regFullName" name="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" name="password" required>
+                        <small>Must contain: uppercase, lowercase, number, special character, min 8 chars</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password</label>
+                        <input type="password" id="regConfirmPassword" name="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn">Register</button>
+                </form>
+                <div id="registerResponse"></div>
+            </div>
+
+            <!-- Login Tab -->
+            <div id="login" class="tab-content">
+                <h2>User Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe" name="rememberMe">
+                        <label for="rememberMe">Remember Me (30 days)</label>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                </form>
+                <div id="loginResponse"></div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profile" class="tab-content">
+                <h2>User Profile</h2>
+                <div id="profileInfo">
+                    <p>Please log in to view your profile.</p>
+                </div>
+                <button id="getProfileBtn" class="btn" onclick="getProfile()" style="display: none;">Get Profile</button>
+                <button id="logoutBtn" class="btn" onclick="logout()" style="display: none;">Logout</button>
+                <div id="profileResponse"></div>
+            </div>
+
+            <!-- Password Reset Tab -->
+            <div id="password" class="tab-content">
+                <h2>Password Reset</h2>
+                <form id="forgotPasswordForm">
+                    <div class="form-group">
+                        <label for="resetEmail">Email</label>
+                        <input type="email" id="resetEmail" name="email" required>
+                    </div>
+                    <button type="submit" class="btn">Send Reset Link</button>
+                </form>
+                <div id="forgotPasswordResponse"></div>
+            </div>
+
+            <!-- Test API Tab -->
+            <div id="test" class="tab-content">
+                <h2>API Testing</h2>
+                <div class="features">
+                    <div class="feature-card">
+                        <h3>Health Check</h3>
+                        <p>Test if the authentication system is running properly.</p>
+                        <button class="btn" onclick="testHealth()">Test Health</button>
+                    </div>
+                    <div class="feature-card">
+                        <h3>Check Auth Status</h3>
+                        <p>Verify if you're currently authenticated.</p>
+                        <button class="btn" onclick="checkAuth()">Check Auth</button>
+                    </div>
+                </div>
+                <div id="testResponse"></div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="content" style="background: #f8f9fa; margin-top: 20px;">
+            <h2>🚀 System Features</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>🔐 Secure Authentication</h3>
+                    <p>JWT tokens, bcrypt password hashing, secure session management</p>
+                </div>
+                <div class="feature-card">
+                    <h3>✉️ Email Verification</h3>
+                    <p>Email verification required before account activation</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🍪 Remember Me</h3>
+                    <p>Long-term authentication with secure cookies</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🛡️ Security Features</h3>
+                    <p>Rate limiting, input validation, SQL injection prevention</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📱 Modular Architecture</h3>
+                    <p>Separated routes, controllers, services, and middleware</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔒 Password Management</h3>
+                    <p>Secure password reset, change password functionality</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/auth';
+        let currentUser = null;
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Update authentication status
+        function updateAuthStatus() {
+            const statusDiv = document.getElementById('authStatus');
+            if (currentUser) {
+                statusDiv.className = 'status authenticated';
+                statusDiv.textContent = `Authenticated as: ${currentUser.email}`;
+                document.getElementById('getProfileBtn').style.display = 'block';
+                document.getElementById('logoutBtn').style.display = 'block';
+            } else {
+                statusDiv.className = 'status not-authenticated';
+                statusDiv.textContent = 'Not authenticated';
+                document.getElementById('getProfileBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'none';
+            }
+        }
+
+        // Show response
+        function showResponse(elementId, data, isSuccess = true) {
+            const element = document.getElementById(elementId);
+            element.className = `response ${isSuccess ? 'success' : 'error'}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // Register form
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                showResponse('registerResponse', result, result.success);
+            } catch (error) {
+                showResponse('registerResponse', { error: error.message }, false);
+            }
+        });
+
+        // Login form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            data.rememberMe = document.getElementById('rememberMe').checked;
+            
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    currentUser = result.user;
+                    localStorage.setItem('authToken', result.token);
+                    updateAuthStatus();
+                    showTab('profile');
+                }
+                showResponse('loginResponse', result, result.success);
+            } catch (error) {
+                showResponse('loginResponse', { error: error.message }, false);
+            }
+        });
+
+        // Get profile
+        async function getProfile() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`${API_BASE}/profile`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('profileInfo').innerHTML = `
+                        <h3>Welcome, ${result.user.fullName}!</h3>
+                        <p><strong>Email:</strong> ${result.user.email}</p>
+                        <p><strong>Verified:</strong> ${result.user.emailVerified ? 'Yes' : 'No'}</p>
+                        <p><strong>Member since:</strong> ${new Date(result.user.createdAt).toLocaleDateString()}</p>
+                    `;
+                }
+                showResponse('profileResponse', result, result.success);
+            } catch (error) {
+                showResponse('profileResponse', { error: error.message }, false);
+            }
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                const token = localStorage.getItem('authToken');
+                const response = await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    currentUser = null;
+                    localStorage.removeItem('authToken');
+                    updateAuthStatus();
+                    document.getElementById('profileInfo').innerHTML = '<p>Please log in to view your profile.</p>';
+                    showTab('login');
+                }
+                showResponse('profileResponse', result, result.success);
+            } catch (error) {
+                showResponse('profileResponse', { error: error.message }, false);
+            }
+        }
+
+        // Forgot password form
+        document.getElementById('forgotPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const response = await fetch(`${API_BASE}/forgot-password`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                showResponse('forgotPasswordResponse', result, result.success);
+            } catch (error) {
+                showResponse('forgotPasswordResponse', { error: error.message }, false);
+            }
+        });
+
+        // Test health
+        async function testHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const result = await response.json();
+                showResponse('testResponse', result, result.success);
+            } catch (error) {
+                showResponse('testResponse', { error: error.message }, false);
+            }
+        }
+
+        // Check auth
+        async function checkAuth() {
+            try {
+                const token = localStorage.getItem('authToken');
+                if (!token) {
+                    showResponse('testResponse', { authenticated: false, message: 'No token found' }, true);
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE}/check-auth`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                showResponse('testResponse', result, result.success);
+            } catch (error) {
+                showResponse('testResponse', { error: error.message }, false);
+            }
+        }
+
+        // Check if user is already logged in
+        function checkExistingAuth() {
+            const token = localStorage.getItem('authToken');
+            if (token) {
+                // Try to validate the token
+                fetch(`${API_BASE}/check-auth`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success && result.authenticated) {
+                        currentUser = result.user;
+                        updateAuthStatus();
+                    } else {
+                        localStorage.removeItem('authToken');
+                    }
+                })
+                .catch(() => {
+                    localStorage.removeItem('authToken');
+                });
+            }
+        }
+
+        // Initialize
+        checkExistingAuth();
+        updateAuthStatus();
+    </script>
+</body>
+</html>
